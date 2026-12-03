@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<!-- version 2024-09-16 -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FF7 IGT</title>
+</head>
+<body>
+<p>IGT timer:<br>
+<h style="font-family:monospace; font-size:20pt; font-weight:bold;" id="timer-2">-</h></p>
+<p>RTA timer (as if it started from the given IGT):<br>
+<h style="font-family:monospace; font-size:18pt;" id="timer-3">-</h></p>
+
+<button id="start-button" onkeypress="startButton()" onmousedown="startButton()">StartOnPush</button>
+<button id="stop-button" onkeypress="stopButton()" onmousedown="stopButton()">Stop</button>
+&nbsp;&nbsp;&nbsp;&nbsp;
+<button id="start-button" onclick="startButton()">StartOnRelease</button>
+<button id="stop-button" onclick="stopButton()">Stop</button>
+<br>
+
+<label for="igt-on-start">IGT on start: </label><input style="width:9em;" id="igt-on-start" type="text" oninput="updateButton()" value="-0">
+<label for="frac-on-start">. </label><input style="width:2em;" placeholder="00" maxlength="2" id="frac-on-start" type="text" oninput="updateButton()" value="60">
+<button id="update-button" onclick="updateButton()">Update</button>
+<br>
+
+<label for="fps-input">IGT=RTA*(</label><input style="width:3.5em;" maxlength="6" "type="text" name="fps-input" id="fps-input" value="59.810">/60)
+<!--actual fps is likey close to exactly 59.824 -->
+<script>
+    let ivar;
+    let start_real_time_millis;
+    let start_igt = 0;
+    updateButton();
+    
+    const fpsInput = document.querySelector("#fps-input");
+
+    function fps() {
+        return parseFloat(fpsInput.value);
+    }
+
+    function startButton() {
+        let d = new Date();
+        start_real_time_millis = d.getTime();
+
+        // let timer_element = $("#timer").get()[0];
+        const timer2_element = document.getElementById("timer-2");
+        const timer3_element = document.getElementById("timer-3");
+        if (ivar !== undefined && ivar !== null) {
+            window.clearInterval(ivar);
+        }
+        ivar = window.setInterval(function () {
+            d = new Date();
+            let t = ((d.getTime() - start_real_time_millis) * (fps() / 60) + (start_igt * 1000)) / 1000;
+            let s = `${Math.floor(t / 3600)}:${("00" + Math.floor((t / 60) % 60)).slice(-2)}:${("00" + Math.floor(t % 60)).slice(-2)}`;
+            timer2_element.innerText = s + " " + t.toFixed(3);
+            
+            t = ((d.getTime() - start_real_time_millis) + (start_igt * 1000)) / 1000;
+            s = `${Math.floor(t / 3600)}:${("00" + Math.floor((t / 60) % 60)).slice(-2)}:${("00" + Math.floor(t % 60)).slice(-2)}`;
+            timer3_element.innerText = s + " " + t.toFixed(3);
+        }, 10);
+    }
+
+    function stopButton() {
+        if (ivar !== undefined && ivar !== null) {
+            window.clearInterval(ivar);
+        }
+    }
+
+    function updateButton() {
+        start_igt = 0;
+        let val = document.getElementById("igt-on-start").value;
+        if (val.length === 0) {
+            let frac = document.getElementById("frac-on-start").value
+            if (frac.length<2){frac*=10}
+            start_igt += (frac/100);
+            return;
+        }
+        let arr = val.split(/[:\. ]/);
+        console.log(arr)
+        for (let x = 0; x < arr.length; x++) {
+            start_igt *= 60;
+            if (arr[x].length !== 0) {
+                start_igt += parseInt(arr[x]);
+            }
+        }
+        let frac = document.getElementById("frac-on-start").value
+        if (frac.length<2){frac*=10}
+        if ( (start_igt<0) + ((start_igt<=0)*(val.charAt(0)=="-")) ){frac*=-1}
+        start_igt += (frac/100);
+    }
+</script>
+
+<script>
+    var popupWindow = null;
+    function centeredPopup(url,winName,w,h,scroll){
+        LeftPosition = (screen.width) ? (screen.width-w)/2 : 0;
+        TopPosition = (screen.height) ? (screen.height-h)/2 : 0;
+        settings = 'height='+h+',width='+w+',top='+TopPosition+',left='+LeftPosition+',scrollbars='+scroll+',resizable'
+        popupWindow = window.open(url,winName,settings)
+    }
+</script>
+<button onClick="centeredPopup(document.URL,'','360','225','yes');return false">Pop-out</button>
+&nbsp;<h style="font-family:; font-size:8pt;">version 2024-09-16</h>
+
+</body>
+</html>
