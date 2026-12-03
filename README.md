@@ -10,7 +10,7 @@ Thanks Jackcappe and Misut0 for helping with feedback and ideas
 
 # IGT
 
-The IGT is calculated with the code in ff7igt.html
+The IGT is calculated with the code in ff7igt.html, specifically designed for PSX
 Features present in that file are also present in the final tool
 
 ## Features
